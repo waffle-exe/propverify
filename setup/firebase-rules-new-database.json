@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "propverifyLeads": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_FIREBASE_AUTH_UID'",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$leadId": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name','company','email','interest','message','consent','source','status','createdAt'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+        },
+        "company": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length >= 5 && newData.val().length <= 150 && newData.val().matches(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/)"
+        },
+        "interest": {
+          ".validate": "newData.isString() && (newData.val() === 'Complimentary 5-creative review' || newData.val() === 'White-label agency partnership' || newData.val() === 'Managed brokerage review' || newData.val() === 'Custom integration discussion')"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 1500"
+        },
+        "consent": {
+          ".validate": "newData.isBoolean() && newData.val() === true"
+        },
+        "source": {
+          ".validate": "newData.val() === 'propverify-website'"
+        },
+        "status": {
+          ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_FIREBASE_AUTH_UID' && data.exists() && newData.exists()",
+          ".validate": "newData.val() === 'new' || (data.exists() && auth != null && auth.uid === 'REPLACE_WITH_YOUR_FIREBASE_AUTH_UID' && (newData.val() === 'contacted' || newData.val() === 'closed'))"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() >= now - 60000 && newData.val() <= now))"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
